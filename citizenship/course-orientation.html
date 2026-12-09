@@ -106,6 +106,14 @@ body{font-family:'Source Sans 3',sans-serif;background:#f0f4f8;color:#1a2332;lin
   .body{padding:18px}
   .test-facts,.tips-grid,.do-dont{grid-template-columns:1fr}
 }
+
+@media(max-width:600px),(pointer:coarse){.start-btn{min-height:44px}}
+@media(max-width:360px){
+  .cm-row{display:grid;grid-template-columns:36px minmax(0,1fr);gap:6px 9px;padding:10px}
+  .cm-num{grid-row:span 2}
+  .cm-info{min-width:0;overflow-wrap:anywhere}
+  .cm-badge{grid-column:2;justify-self:start;white-space:normal}
+}
 </style>
 </head>
 <body>

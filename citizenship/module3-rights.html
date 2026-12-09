@@ -118,6 +118,16 @@ body{font-family:'Source Sans 3',sans-serif;background:#f0f4f8;color:#1a2332;lin
   .tab{font-size:11px;padding:12px 4px}
   .rights-grid{grid-template-columns:1fr}
 }
+
+/* Keep keyboard focus visible and touch targets easy to hit. */
+button:focus-visible,a:focus-visible{outline:3px solid #1e40af;outline-offset:2px}
+@media(max-width:600px),(pointer:coarse){
+  .tab,.lbtn,.nbtn,.qbtn,.qopt,.sbtn,.start-btn,.ra-btn{min-height:44px;min-width:44px}
+  .tab{font-size:12px;line-height:1.25;white-space:normal;padding:8px 4px}
+  .qopt{font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+  .qopt>span:last-child,.rb-q{min-width:0;overflow-wrap:anywhere}
+  .qnav{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -468,14 +478,24 @@ function SA(k,i){
   RQ(k);
 }
 
-function NQ(k){const st=ST2[k],d=QD[k];if(st.a[st.i]===undefined)return;if(st.i<d.length-1){st.i++;RQ(k);}else SS(k);}
-function PQ(k){if(ST2[k].i>0){ST2[k].i--;RQ(k);}}
+
+function bringToTop(el){
+  if(!el)return;
+  const tabs=document.querySelector('.tabs');
+  const gap=(tabs?tabs.getBoundingClientRect().height:0)+12;
+  const top=Math.max(0,window.scrollY+el.getBoundingClientRect().top-gap);
+  window.scrollTo({top,behavior:'auto'});
+}
+
+function NQ(k){const st=ST2[k],d=QD[k];if(st.a[st.i]===undefined)return;if(st.i<d.length-1){st.i++;RQ(k);bringToTop(document.getElementById('d'+k));}else SS(k);}
+function PQ(k){if(ST2[k].i>0){ST2[k].i--;RQ(k);bringToTop(document.getElementById('d'+k));}}
 
 function SS(k){
   document.getElementById('d'+k).style.display='none';
   document.querySelector('#p'+k.toLowerCase()+' .qnav').style.display='none';
   document.querySelector('#p'+k.toLowerCase()+' div:first-child').style.display='none';
   const sc=document.getElementById('sc'+k);sc.classList.add('on');
+  requestAnimationFrame(()=>bringToTop(sc));
   const p=Math.round(ST2[k].s/QD[k].length*100);
   document.getElementById('sn'+k).textContent=ST2[k].s+'/'+QD[k].length;
   document.getElementById('sm'+k).textContent=p>=90?'Outstanding — fully ready!':p>=75?'Good pass — review missed ones.':p>=50?'Keep studying — revisit key facts.':'Review all lessons then retry.';
@@ -495,6 +515,7 @@ function SL(i,btn){
   document.querySelectorAll('.lbtn').forEach(b=>b.classList.remove('on'));
   document.getElementById('l'+i).classList.add('on');
   btn.classList.add('on');
+  bringToTop(document.getElementById('l'+i));
 }
 
 function ST(id,btn){

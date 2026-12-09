@@ -113,6 +113,16 @@ body{font-family:'Source Sans 3',sans-serif;background:#f0f4f8;color:#1a2332;lin
   .rules-grid{grid-template-columns:1fr}
   .prog-bar{width:90px}
 }
+
+/* Keep keyboard focus visible and touch targets easy to hit. */
+button:focus-visible,a:focus-visible{outline:3px solid #1e40af;outline-offset:2px}
+@media(max-width:600px),(pointer:coarse){
+  .tab,.lbtn,.nbtn,.qbtn,.qopt,.sbtn,.start-btn,.ra-btn{min-height:44px;min-width:44px}
+  .tab{font-size:12px;line-height:1.25;white-space:normal;padding:8px 4px}
+  .qopt{font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+  .qopt>span:last-child,.rb-q{min-width:0;overflow-wrap:anywhere}
+  .qnav{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -372,6 +382,15 @@ const state = {
   3:{cur:0,ans:[],timer:null,started:false}
 };
 
+
+function bringToTop(el){
+  if(!el)return;
+  const tabs=document.querySelector('.tabs');
+  const gap=(tabs?tabs.getBoundingClientRect().height:0)+12;
+  const top=Math.max(0,window.scrollY+el.getBoundingClientRect().top-gap);
+  window.scrollTo({top,behavior:'auto'});
+}
+
 function showPanel(id, btn){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
@@ -385,6 +404,7 @@ function startExam(n){
   document.querySelectorAll('.tab')[n-1].classList.add('on');
   renderQ(n);
   startTimer(n);
+  bringToTop(document.querySelector('#e'+n+' .qcard'));
 }
 
 function startTimer(n){
@@ -448,12 +468,12 @@ function answerQ(n,i){
 function nextQ(n){
   const st=state[n];
   if(st.ans[st.cur]===undefined) return;
-  if(st.cur<19){st.cur++;renderQ(n);}
+  if(st.cur<19){st.cur++;renderQ(n);bringToTop(document.querySelector('#e'+n+' .qcard'));}
   else finishExam(n);
 }
 
 function prevQ(n){
-  if(state[n].cur>0){state[n].cur--;renderQ(n);}
+  if(state[n].cur>0){state[n].cur--;renderQ(n);bringToTop(document.querySelector('#e'+n+' .qcard'));}
 }
 
 function finishExam(n){
@@ -479,6 +499,7 @@ function finishExam(n){
       : 'Well done — you scored '+pct+'%. You are ready for the real test. Review any wrong answers to push your score even higher.')
     : 'You scored '+pct+'% ('+score+'/20). You need 15/20 to pass. Review the explanations below, revisit the relevant modules, and retake this exam.';
   document.getElementById('res'+n).classList.add('on');
+  requestAnimationFrame(()=>bringToTop(document.getElementById('res'+n)));
   const bd = document.getElementById('rbd'+n);
   bd.innerHTML='';
   qs.forEach((q,i)=>{
